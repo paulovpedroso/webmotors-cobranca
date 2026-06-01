@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Webmotors Desenrola · Frente de Cobrança no WhatsApp · Blip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400;500;600;700;800;900&family=Lexend+Mega:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blip:#0096FA;            /* azul Blip — cor de tecnologia (secundária) */
+    --blip-deep:#0B3F66;
+    --wm-red:#EC0927;          /* vermelho Webmotors — accent principal */
+    --wm-red-d:#C20720;
+    --wm-red-soft:#FCE7EA;
+    --ink:#171717;             /* preto Webmotors */
+    --night:#0E0E10;
+    --paper:#FBFBFC;
+    --card:#FFFFFF;
+    --line:#E8E8EC;
+    --muted:#5B5B62;
+    --soft:#8B8B93;
+    --good:#16A34A;
+    --wa-green:#075E54;
+    --wa-bg:#E4DDD3;
+    --wa-bubble-in:#FFFFFF;
+    --wa-bubble-out:#D9FDD3;
+    --shadow:0 1px 2px rgba(23,23,23,.04),0 14px 44px -16px rgba(23,23,23,.20);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Lexend',system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased;font-weight:400}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+  .narrow{max-width:880px;margin:0 auto;padding:0 32px}
+
+  /* ---------- PASSWORD GATE ---------- */
+  #gate{position:fixed;inset:0;z-index:9999;background:
+      radial-gradient(800px 500px at 50% -10%, rgba(236,9,39,.30), transparent 60%),
+      linear-gradient(160deg,#0E0E10,#1A1418 60%,#241015);
+    display:flex;align-items:center;justify-content:center;padding:24px}
+  #gate.hidden{display:none}
+  .gatecard{width:100%;max-width:420px;text-align:center;color:#fff}
+  .gatemark{display:inline-flex;align-items:center;gap:11px;font-size:13px;font-weight:600;letter-spacing:.02em;color:#cfcfd6;margin-bottom:34px}
+  .gatemark .c{width:34px;height:34px;border-radius:50%;background:var(--wm-red);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+  .gatemark .x{opacity:.45}
+  .gatecard h1{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+  .gatecard p{font-size:14px;color:#9b9ba6;margin-top:10px}
+  .gateform{margin-top:28px;display:flex;flex-direction:column;gap:12px}
+  .gateform input{width:100%;padding:15px 18px;border-radius:13px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;font-family:'Lexend';font-size:15px;outline:none;transition:.2s}
+  .gateform input:focus{border-color:var(--wm-red);box-shadow:0 0 0 3px rgba(236,9,39,.25)}
+  .gateform button{padding:15px;border-radius:13px;border:none;background:var(--wm-red);color:#fff;font-family:'Lexend';font-weight:700;font-size:15px;cursor:pointer;transition:.2s}
+  .gateform button:hover{background:var(--wm-red-d)}
+  .gateerr{font-size:13px;color:#ff8a8a;height:16px;opacity:0;transition:.2s}
+  .gateerr.show{opacity:1}
+  .gatefoot{margin-top:30px;font-size:11.5px;color:#6a6a73;letter-spacing:.03em}
+  #content{display:none}
+  #content.show{display:block}
+
+  /* ---------- COVER ---------- */
+  .cover{background:
+      radial-gradient(820px 480px at 84% -12%, rgba(236,9,39,.34), transparent 58%),
+      radial-gradient(680px 560px at -6% 112%, rgba(0,150,250,.16), transparent 55%),
+      linear-gradient(158deg,#0E0E10 0%,#171115 55%,#1F0E12 100%);
+    color:#fff;position:relative;overflow:hidden;padding:88px 0 78px}
+  .cover::after{content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+    background-size:46px 46px;mask-image:radial-gradient(circle at 72% 28%,#000,transparent 72%);pointer-events:none}
+  .cover .wrap{position:relative;z-index:2}
+  .brandrow{display:flex;align-items:center;gap:13px;font-weight:600;letter-spacing:.02em;font-size:14px;color:#c9c9d2}
+  .brandrow .dot{width:9px;height:9px;border-radius:50%;background:var(--blip);box-shadow:0 0 0 4px rgba(0,150,250,.2)}
+  .brandrow .x{opacity:.45}
+  .brandrow .wm{color:var(--wm-red);font-weight:700}
+  .eyebrow{margin-top:52px;display:inline-flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#ffb3bd;border:1px solid rgba(236,9,39,.4);padding:7px 15px;border-radius:100px;background:rgba(236,9,39,.1)}
+  h1.title{font-size:clamp(38px,6vw,66px);line-height:1.03;font-weight:800;letter-spacing:-.025em;margin-top:24px;max-width:17ch}
+  h1.title .hl{color:var(--wm-red)}
+  .sub{margin-top:22px;font-size:19px;font-weight:300;color:#d6d6dd;max-width:62ch;line-height:1.55}
+  .sub b{font-weight:600;color:#fff}
+  .coverstats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:54px;border:1px solid rgba(255,255,255,.12);border-radius:18px;overflow:hidden;background:rgba(255,255,255,.025)}
+  .coverstats div{padding:22px 24px;border-right:1px solid rgba(255,255,255,.1)}
+  .coverstats div:last-child{border-right:none}
+  .coverstats .n{font-size:30px;font-weight:800;letter-spacing:-.02em;color:#fff}
+  .coverstats .n .u{font-size:16px;font-weight:600;color:var(--wm-red);margin-left:1px}
+  .coverstats .l{font-size:12.5px;color:#a5a5ae;margin-top:4px;line-height:1.35}
+  .metarow{margin-top:30px;display:flex;flex-wrap:wrap;gap:10px}
+  .metarow span{font-size:12px;color:#a5a5ae;border:1px solid rgba(255,255,255,.12);padding:5px 12px;border-radius:8px}
+  .metarow b{color:#dadae0;font-weight:600}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:74px 0}
+  .kicker{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--wm-red)}
+  .kicker .bar{width:26px;height:2px;background:var(--wm-red);border-radius:2px}
+  .kicker.blue{color:var(--blip)}.kicker.blue .bar{background:var(--blip)}
+  h2{font-size:clamp(27px,3.6vw,39px);font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-top:16px;color:var(--ink)}
+  h2 .r{color:var(--wm-red)}
+  .lead{font-size:18px;color:var(--muted);margin-top:18px;max-width:66ch;font-weight:300;line-height:1.6}
+  .lead b{font-weight:600;color:var(--ink)}
+  h3{font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin-bottom:6px}
+  p.body{font-size:15.5px;color:var(--muted);margin-top:10px;line-height:1.65}
+  p.body b{color:var(--ink);font-weight:600}
+  .alt{background:linear-gradient(180deg,#fff 0%,#F6F6F8 100%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .dark{background:linear-gradient(160deg,#0E0E10,#1F0E12);color:#fff}
+  .dark h2{color:#fff}.dark .lead{color:#d6d6dd}.dark .lead b{color:#fff}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:38px}
+  @media(max-width:820px){.grid3{grid-template-columns:1fr}}
+  .gc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow)}
+  .gc .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;background:var(--wm-red);margin-bottom:16px}
+  .gc.blue .ic{background:var(--blip)}
+  .gc.ink .ic{background:var(--ink)}
+  .gc p{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.55}
+  .note{font-size:12.5px;color:var(--soft);margin-top:12px;line-height:1.5}
+  .note b{color:var(--muted);font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- ============ PASSWORD GATE ============ -->
+<div id="gate">
+  <div class="gatecard">
+    <div class="gatemark"><span class="c">b</span> Blip Solution Design <span class="x">×</span> <span style="color:#EC0927;font-weight:700">Webmotors</span></div>
+    <h1>Documento confidencial</h1>
+    <p>Campanha Desenrola · Frente de cobrança no WhatsApp. Informe a senha de acesso para continuar.</p>
+    <div class="gateform">
+      <input type="password" id="pw" placeholder="Senha de acesso" autocomplete="off" onkeydown="if(event.key==='Enter')tryUnlock()">
+      <button onclick="tryUnlock()">Acessar documento</button>
+      <div class="gateerr" id="err">Senha incorreta. Tente novamente.</div>
+    </div>
+    <div class="gatefoot">Acesso restrito · Money / Cobrança · Webmotors</div>
+  </div>
+</div>
+
+<div id="content">
+
+<!-- ============ COVER ============ -->
+<header class="cover">
+  <div class="wrap">
+    <div class="brandrow"><span class="dot"></span> blip <span class="x">·</span> Solution Design <span class="x">×</span> <span class="wm">Webmotors</span> · Money / Cobrança</div>
+    <span class="eyebrow">● Campanha Desenrola · WhatsApp Business API</span>
+    <h1 class="title">Frente de cobrança no <span class="hl">WhatsApp</span> com os sellers</h1>
+    <p class="sub">Recuperação de crédito orquestrada no <b>Blip Studio</b>, em duas fases: começamos pelo <b>disparo personalizado por template</b>, com cada mensagem montada a partir da planilha de propostas. O agente de IA no receptivo entra na fase seguinte. Respostas ancoradas na base, escopo controlado, foco em <b>conversão de pagamento</b>.</p>
+    <div class="coverstats">
+      <div><div class="n">R$ 93,1<span class="u">k</span></div><div class="l">dívida cheia na base de teste (24 sellers)</div></div>
+      <div><div class="n">2</div><div class="l">fases: disparo por template, depois IA no receptivo</div></div>
+      <div><div class="n">3</div><div class="l">faixas de desconto à vista / parcelado</div></div>
+      <div><div class="n">4</div><div class="l">templates personalizados de disparo</div></div>
+    </div>
+    <div class="metarow">
+      <span>Demandante <b>Thiago Bezerra · Iraê Faria</b></span>
+      <span>Redação <b>Ana Maria Paes</b></span>
+      <span>Time <b>Money / Cobrança</b></span>
+      <span>Produto da dívida <b>Mensalidade Cockpit</b></span>
+      <span>Vencimento proposta <b>30/06/2026</b></span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ SUMÁRIO EXECUTIVO ============ -->
+<section>
+  <div class="narrow">
+    <span class="kicker"><span class="bar"></span> Sumário executivo</span>
+    <h2>A oferta já existe. O trabalho é <span class="r">reduzir a fricção até o pagamento.</span></h2>
+    <p class="lead">Os sellers inadimplentes do Cockpit já têm proposta gerada — desconto, PIX, boleto e linha digitável estão prontos na planilha. O que separa a oferta do pagamento costuma ser dúvida operacional simples. O WhatsApp resolve isso no canal onde o seller já está, com mensagens montadas a partir do dado real de cada loja.</p>
+    <p class="body" style="max-width:68ch"><b>Recomendação:</b> avançar em duas fases. A <b>Fase 1</b> entrega valor imediato com o <b>disparo personalizado por template</b> — previsível, homologável e simples de operar. A <b>Fase 2</b> acopla o <b>agente de IA no receptivo</b>, para responder quando o seller interage. Uma fase de cada vez, sem misturar as frentes.</p>
+
+    <div class="grid3">
+      <div class="gc"><div class="ic">1</div><h3>Fase 1 · Disparo</h3><p>Templates WhatsApp personalizados, com variáveis preenchidas direto da planilha. Cada seller recebe seu desconto, valor e código corretos. Homologável pela Meta e <b>previsível por construção</b>.</p></div>
+      <div class="gc blue"><div class="ic">2</div><h3>Fase 2 · Receptivo</h3><p>Quando o seller responde, um agente de IA assume dentro da janela: tira dúvida do FAQ e reenvia código, sempre <b>ancorado na linha daquele seller</b>. Evolução natural, no curto prazo.</p></div>
+      <div class="gc ink"><div class="ic">↑</div><h3>Foco · Conversão</h3><p>O e-mail segue rodando a régua atual. No WhatsApp, fazemos os <b>disparos personalizados de alto valor</b> — cada mensagem empurra para uma única ação: copiar o código e pagar.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DIAGNÓSTICO ============ -->
+<section class="alt">
+  <div class="wrap">
+    <span class="kicker"><span class="bar"></span> Diagnóstico da base de teste</span>
+    <h2>Quem é esse seller — e quanto há para recuperar</h2>
+    <p class="lead">Leitura dos <b>24 sellers</b> da planilha de teste. Todos os números vêm do arquivo enviado, sem estimativa.</p>
+
+    <style>
+      .opp{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;margin-top:40px}
+      @media(max-width:820px){.opp{grid-template-columns:1fr}}
+      .bignum{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:var(--shadow)}
+      .bignum .top{font-size:13px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+      .bignum .v{font-size:46px;font-weight:800;letter-spacing:-.03em;color:var(--ink);margin-top:8px;line-height:1}
+      .bignum .v small{font-size:22px;color:var(--wm-red);font-weight:700}
+      .bignum .d{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.5}
+      .bignum .d b{color:var(--ink);font-weight:600}
+      .scewrap{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+      .sce{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+      .sce::before{content:"";position:absolute;top:0;left:0;height:4px;width:100%}
+      .sce.a::before{background:var(--blip)}.sce.b::before{background:var(--wm-red)}
+      .sce .lab{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
+      .sce .big{font-size:30px;font-weight:800;color:var(--ink);margin-top:6px;letter-spacing:-.02em}
+      .sce .pct{font-size:13px;font-weight:600;margin-top:6px;color:var(--good)}
+      .sce .pct.muted{color:var(--soft)}
+      .seg{margin-top:38px;display:grid;gap:14px}
+      .segrow{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;display:grid;grid-template-columns:210px 1fr auto;gap:20px;align-items:center;box-shadow:var(--shadow)}
+      @media(max-width:780px){.segrow{grid-template-columns:1fr;gap:10px}}
+      .segrow .name{font-weight:700;color:var(--ink);font-size:15px}
+      .segrow .name span{display:block;font-size:12px;font-weight:400;color:var(--soft);margin-top:2px}
+      .track{height:30px;background:#EEEEF1;border-radius:8px;overflow:hidden;min-width:120px}
+      .fill{height:100%;display:flex;align-items:center;padding-left:12px;color:#fff;font-size:12.5px;font-weight:600;border-radius:8px;white-space:nowrap}
+      .segrow .meta{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
+      .segrow .meta b{color:var(--ink);font-weight:700;font-size:15px}
+      .flag{margin-top:30px;background:var(--wm-red-soft);border:1px solid #F4C2C9;border-left:4px solid var(--wm-red);border-radius:12px;padding:20px 24px}
+      .flag .t{font-weight:700;color:var(--wm-red-d);font-size:14px;display:flex;align-items:center;gap:8px}
+      .flag p{font-size:14.5px;color:#7A2530;margin-top:6px;line-height:1.55}
+      .flag p b{color:#5E1820}
+      .flag code{font-family:'Lexend Mega',monospace;font-size:12px;background:#fff;padding:1px 6px;border-radius:4px;color:var(--wm-red-d)}
+    </style>
+
+    <div class="opp">
+      <div class="bignum">
+        <div class="top">Dívida cheia na base</div>
+        <div class="v">R$ 93.110<small>,14</small></div>
+        <div class="d">Soma do valor faturado dos 24 sellers. Ticket médio de <b>R$ 3.879,59</b> — de R$ 48 a R$ 20.180 por loja.</div>
+      </div>
+      <div class="scewrap">
+        <div class="sce a"><div class="lab">Cenário à vista</div><div class="big">R$ 17.961</div><div class="pct muted">recupera 19,3% do faturado · caixa imediato</div></div>
+        <div class="sce b"><div class="lab">Cenário parcelado</div><div class="big">R$ 42.656</div><div class="pct">recupera 45,8% do faturado · maior valor nominal</div></div>
+      </div>
+    </div>
+
+    <p class="body" style="margin-top:26px;max-width:70ch"><b>Leitura estratégica:</b> o parcelado recupera mais que o dobro do à vista em valor nominal. O disparo não deve privilegiar só o PIX — vale apresentar as duas portas com clareza e deixar o seller escolher, porque o parcelado traz mais caixa de volta.</p>
+
+    <h3 style="margin-top:44px">Três faixas de desconto na base</h3>
+    <div class="seg">
+      <div class="segrow"><div class="name">90% à vista / 60% parc. <span>recuperação agressiva · dívida mais antiga</span></div><div class="track"><div class="fill" style="width:100%;background:var(--wm-red)">R$ 60.297 em dívida</div></div><div class="meta"><b>13 sellers</b><br>maioria da base</div></div>
+      <div class="segrow"><div class="name">75% à vista / 50% parc. <span>faixa intermediária</span></div><div class="track"><div class="fill" style="width:37%;background:#F1556A">R$ 22.160</div></div><div class="meta"><b>4 sellers</b></div></div>
+      <div class="segrow"><div class="name">40% à vista / 30% parc. <span>dívida mais recente</span></div><div class="track"><div class="fill" style="width:18%;background:var(--ink)">R$ 10.653</div></div><div class="meta"><b>7 sellers</b></div></div>
+    </div>
+
+    <div class="flag">
+      <div class="t">Ponto de validação com o time Money</div>
+      <p>O <b>Guia de IA</b> define escopo "40% e 75% de desconto", mas a planilha real traz uma <b>terceira faixa de 90% à vista / 60% parcelado</b> — a <b>maior da base</b> (13 de 24 sellers, R$ 60,3k de dívida). Antes de produção, vale confirmar se essa faixa entra no disparo conversacional ou fica restrita ao Gerente Especialista. Os templates já tratam a faixa como variável <code>{{desconto}}</code> — basta a decisão de negócio.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABORDAGEM EM DUAS FASES ============ -->
+<section class="dark">
+  <div class="wrap">
+    <span class="kicker"><span class="bar"></span> A abordagem</span>
+    <h2>Uma frente de cada vez. <span class="r">Disparo agora, IA em seguida.</span></h2>
+    <p class="lead">No WhatsApp, o disparo proativo e o atendimento receptivo são duas frentes distintas. A recomendação é entregá-las em sequência — colocar o disparo personalizado em produção primeiro e acoplar o agente de IA quando a operação estiver rodando.</p>
+
+    <style>
+      .phases{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:44px}
+      @media(max-width:820px){.phases{grid-template-columns:1fr}}
+      .phase{border-radius:22px;padding:32px;position:relative;overflow:hidden}
+      .phase.one{background:linear-gradient(160deg,rgba(236,9,39,.16),rgba(255,255,255,.02));border:1px solid rgba(236,9,39,.4)}
+      .phase.two{background:linear-gradient(160deg,rgba(0,150,250,.14),rgba(255,255,255,.02));border:1px solid rgba(0,150,250,.4)}
+      .phase .tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:8px}
+      .phase.one .tag{background:rgba(236,9,39,.2);color:#ffb3bd}
+      .phase.two .tag{background:rgba(0,150,250,.2);color:#8fd0ff}
+      .phase h3{color:#fff;font-size:23px;margin-top:16px}
+      .phase .role{font-size:14px;color:#cfcfd6;margin-top:8px;font-weight:300;line-height:1.55}
+      .phase ul{list-style:none;margin-top:20px;display:grid;gap:11px}
+      .phase li{display:flex;gap:11px;font-size:14px;color:#e2e2e8;line-height:1.45}
+      .phase li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;margin-top:8px}
+      .phase.one li::before{background:var(--wm-red)}.phase.two li::before{background:var(--blip)}
+      .phase li b{color:#fff;font-weight:600}
+      .phasewhen{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9b9ba6;margin-top:18px}
+    </style>
+
+    <div class="phases">
+      <div class="phase one">
+        <span class="tag">● Fase 1 — agora</span>
+        <h3>Disparo personalizado por template</h3>
+        <p class="role">A operação ativa: o Blip percorre a planilha e envia, para cada seller, o template com seu desconto, valor, parcelas e código corretos.</p>
+        <ul>
+          <li><b>Previsível:</b> estrutura fixa homologada pela Meta; o sistema preenche, não redige.</li>
+          <li><b>Personalizado:</b> cada variável vem da linha daquele CNPJ na planilha.</li>
+          <li><b>Escala:</b> dispara para a base via API de envio ativo, sem depender de janela aberta.</li>
+          <li><b>Controle:</b> variável vazia = mensagem não sai. A planilha é a fonte única.</li>
+        </ul>
+        <div class="phasewhen">Entra em produção primeiro</div>
+      </div>
+      <div class="phase two">
+        <span class="tag">● Fase 2 — curto prazo</span>
+        <h3>Agente de IA no receptivo</h3>
+        <p class="role">Acoplado depois: quando o seller responde ao disparo, o agente assume a conversa dentro da janela de 24h.</p>
+        <ul>
+          <li><b>Ancorado na base:</b> recebe a linha do seller como contexto e responde só com aquilo.</li>
+          <li><b>Escopo controlado:</b> responde o FAQ aprovado; fora dele, encerra e orienta o canal certo.</li>
+          <li><b>Reenvio sob demanda:</b> "perdi o PIX" devolve o copia-e-cola exato do seller.</li>
+          <li><b>Tom da marca:</b> 2ª pessoa, sem termos de cobrança, no máximo 2 emojis.</li>
+        </ul>
+        <div class="phasewhen">Evolução após a Fase 1 estabilizar</div>
+      </div>
+    </div>
+    <p class="body" style="color:#cfcfd6;margin-top:28px;max-width:74ch;font-size:14px">No vocabulário do briefing original, a Fase 1 corresponde ao disparo por template (Plano B) e a Fase 2 ao agente de IA na planilha (Plano A). A escolha de separar em fases evita operar as duas frentes ao mesmo tempo e dá tempo de validar resultado antes de adicionar o receptivo.</p>
+  </div>
+</section>
+
+<!-- ============ FASE 1 — DISPARO POR TEMPLATE ============ -->
+<section>
+  <div class="wrap">
+    <span class="kicker"><span class="bar"></span> Fase 1 · Disparo personalizado</span>
+    <h2>WhatsApp para os disparos. <span class="r">E-mail segue na régua.</span></h2>
+    <p class="lead">O e-mail continua rodando a régua de nurture já aprovada (oferta, lembrete, parcela). No WhatsApp não replicamos essa cadência — fazemos os <b>disparos personalizados de alto valor</b>, cada um montado a partir do dado do seller. São quatro templates.</p>
+
+    <style>
+      .build{margin-top:40px;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+      @media(max-width:820px){.build{grid-template-columns:1fr 1fr}}
+      @media(max-width:520px){.build{grid-template-columns:1fr}}
+      .bstep{padding:24px 22px;border-right:1px solid var(--line);position:relative}
+      .bstep:last-child{border-right:none}
+      .bstep .bn{font-size:11px;font-weight:800;color:var(--wm-red);letter-spacing:.1em}
+      .bstep h3{font-size:16px;margin-top:8px}
+      .bstep p{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+      .bstep .arr{position:absolute;right:-9px;top:32px;color:var(--wm-red);font-size:18px;z-index:3;background:var(--card);width:18px;text-align:center}
+      @media(max-width:820px){.bstep .arr{display:none}}
+    </style>
+    <div class="build">
+      <div class="bstep"><div class="bn">01</div><h3>Planilha → Tabela</h3><p>A base entra como Recurso no Blip, indexada por telefone/CNPJ. Fonte única de verdade.</p><span class="arr">→</span></div>
+      <div class="bstep"><div class="bn">02</div><h3>Templates homologados</h3><p>Os 4 disparos viram templates Meta com variáveis mapeadas às colunas.</p><span class="arr">→</span></div>
+      <div class="bstep"><div class="bn">03</div><h3>Validação + envio</h3><p>Envio ativo percorre a tabela; variável vazia bloqueia o disparo daquele seller.</p><span class="arr">→</span></div>
+      <div class="bstep"><div class="bn">04</div><h3>Pagamento → webhook</h3><p>Pagou: sai da régua e dispara a confirmação. Parcelado: agenda a parcela mensal.</p></div>
+    </div>
+
+    <h3 style="margin-top:54px;font-size:22px">Os quatro disparos personalizados</h3>
+    <p class="body" style="max-width:70ch">Modelos renderizados com dados <b>reais da base</b> — seller exemplo <b>DU AUTOMOVEIS</b> (faixa 90/60): dívida R$ 7.910,07 · à vista R$ 791,01 · parcelado 5× de R$ 632,81 · vencimento 30/06/2026.</p>
+
+    <style>
+      .phones{margin-top:36px;display:grid;grid-template-columns:repeat(2,1fr);gap:30px}
+      @media(max-width:900px){.phones{grid-template-columns:1fr;max-width:420px;margin-left:auto;margin-right:auto}}
+      .phone-wrap{display:flex;flex-direction:column}
+      .phone-cap{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .phone-cap .tag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:5px}
+      .phone-cap .tag.b{background:var(--wm-red-soft);color:var(--wm-red-d)}
+      .phone-cap .tag.a{background:#E3F1FF;color:#0072C6}
+      .phone{background:#0E0E10;border-radius:30px;padding:10px;box-shadow:0 30px 60px -20px rgba(23,23,23,.45),0 0 0 1px rgba(255,255,255,.04);max-width:380px;width:100%}
+      .screen{background:var(--wa-bg);border-radius:22px;overflow:hidden;position:relative;
+        background-image:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23d9d0c4' fill-opacity='0.35'%3E%3Cpath d='M14 18l3 3-3 3-3-3z M62 50l2 2-2 2-2-2z M40 8l2 2-2 2-2-2z M30 60l3 3-3 3-3-3z'/%3E%3C/g%3E%3C/svg%3E")}
+      .wa-top{background:var(--wa-green);color:#fff;padding:11px 14px;display:flex;align-items:center;gap:11px}
+      .wa-top .av{width:36px;height:36px;border-radius:50%;background:var(--wm-red);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+      .wa-top .nm{font-size:14.5px;font-weight:600;line-height:1.1}
+      .wa-top .st{font-size:11px;color:#bfe0db}
+      .wa-top .vf{margin-left:auto;color:#fff;opacity:.85;font-size:14px}
+      .chat{padding:16px 12px 20px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+      .bub{max-width:86%;padding:8px 10px 6px;border-radius:10px;font-size:13.2px;line-height:1.5;color:#111b21;box-shadow:0 1px .5px rgba(0,0,0,.13);position:relative}
+      .in{background:var(--wa-bubble-in);align-self:flex-start;border-top-left-radius:3px}
+      .out{background:var(--wa-bubble-out);align-self:flex-end;border-top-right-radius:3px}
+      .bub .sender{font-size:11.5px;font-weight:700;color:var(--wm-red);margin-bottom:2px;display:flex;align-items:center;gap:5px}
+      .bub .sender .badge{background:var(--ink);color:#fff;font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:4px;letter-spacing:.04em}
+      .bub .time{font-size:10px;color:#8696a0;text-align:right;margin-top:2px;display:flex;align-items:center;gap:3px;justify-content:flex-end}
+      .bub .time .ck{color:#53bdeb}
+      .bub strong{font-weight:700}
+      .bub .code{display:block;background:#F0F2F0;border:1px dashed #b9c4bd;border-radius:7px;padding:7px 9px;margin:6px 0;font-family:'Lexend Mega',monospace;font-size:10.5px;color:#3a4a40;word-break:break-all;line-height:1.45}
+      .bub .opts{display:flex;gap:6px;margin:7px 0 3px}
+      .bub .opt{flex:1;text-align:center;border:1.5px solid var(--wm-red);color:var(--wm-red);font-weight:600;border-radius:8px;padding:6px 4px;font-size:12px}
+      .bub .opt.fill{background:var(--wm-red);color:#fff;border-color:var(--wm-red)}
+      .bub .btn{display:block;text-align:center;background:#fff;border-top:1px solid #e9edef;color:var(--wm-red);font-weight:600;margin:7px -10px -6px;padding:9px;font-size:13px;border-radius:0 0 10px 10px}
+      .bub .hdr{font-size:11px;font-weight:700;color:var(--wm-red-d);letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px}
+      .daystamp{align-self:center;background:#d4e3df;color:#54656f;font-size:10.5px;font-weight:500;padding:3px 11px;border-radius:7px;margin:4px 0}
+    </style>
+
+    <div class="phones">
+      <!-- OFERTA -->
+      <div class="phone-wrap">
+        <div class="phone-cap">1 · Oferta personalizada <span class="tag b">template</span></div>
+        <div class="phone"><div class="screen">
+          <div class="wa-top"><div class="av">W</div><div><div class="nm">Webmotors · Desenrola</div><div class="st">conta comercial</div></div><div class="vf">✓</div></div>
+          <div class="chat"><div class="bub in">
+            <div class="sender">Webmotors <span class="badge">DESENROLA</span></div>
+            <div class="hdr">Campanha Desenrola</div>
+            Oi, DU AUTOMOVEIS! Sua pendência com a mensalidade do Cockpit pode ser resolvida agora com até <strong>90% de desconto</strong>. 💸
+            <div style="margin-top:6px">Você escolhe como prefere pagar:</div>
+            <div class="opts"><div class="opt fill">À vista · R$ 791,01</div><div class="opt">5× R$ 632,81</div></div>
+            <div style="font-size:11.5px;color:#54656f;margin-top:4px">Condição válida até <strong>30/06/2026</strong>. Bora desenrolar? 🤩</div>
+            <div class="btn">Quero pagar</div>
+            <div class="time">09:12 <span class="ck">✓✓</span></div>
+          </div></div>
+        </div></div>
+        <p class="note"><b>Variáveis:</b> nome, %desconto, valor à vista, n×valor parcela, validade — todos da linha do seller.</p>
+      </div>
+
+      <!-- CONFIRMAÇÃO -->
+      <div class="phone-wrap">
+        <div class="phone-cap">2 · Confirmação de pagamento <span class="tag b">template</span></div>
+        <div class="phone"><div class="screen">
+          <div class="wa-top"><div class="av">W</div><div><div class="nm">Webmotors · Desenrola</div><div class="st">conta comercial</div></div><div class="vf">✓</div></div>
+          <div class="chat">
+            <div class="bub out">paguei agora!<div class="time">11:30 <span class="ck">✓✓</span></div></div>
+            <div class="bub in"><div class="sender">Webmotors</div>
+              Pagamento confirmado, DU AUTOMOVEIS! 🎉
+              <div style="margin-top:6px">Sua pendência da Campanha Desenrola está <strong>regularizada</strong>. Você já pode voltar a usar todas as funcionalidades do Cockpit pra vender mais.</div>
+              <div style="margin-top:6px">Obrigado por desenrolar com a gente! 😊</div>
+              <div class="time">11:31 <span class="ck">✓✓</span></div>
+            </div>
+          </div>
+        </div></div>
+        <p class="note"><b>Disparada por webhook</b> do gerador de cobranças. Fecha o ciclo e remove o seller da régua de disparo.</p>
+      </div>
+
+      <!-- PARCELA -->
+      <div class="phone-wrap">
+        <div class="phone-cap">3 · Parcela X/N (parcelados) <span class="tag b">template</span></div>
+        <div class="phone"><div class="screen">
+          <div class="wa-top"><div class="av">W</div><div><div class="nm">Webmotors · Desenrola</div><div class="st">conta comercial</div></div><div class="vf">✓</div></div>
+          <div class="chat"><div class="bub in">
+            <div class="sender">Webmotors <span class="badge">DESENROLA</span></div>
+            <div class="hdr">Parcela disponível 📩</div>
+            Olá, DU AUTOMOVEIS! A parcela <strong>2/5</strong> da sua negociação do Desenrola já está disponível.
+            <div style="margin-top:6px;font-size:12.5px"><strong>Valor:</strong> R$ 632,81<br><strong>Vencimento:</strong> 30/07/2026</div>
+            <span class="code">10307.90627 61023.732048 90668.675478 4 1117000…</span>
+            Pague pelo botão abaixo ou copie o código no app do banco. 😊
+            <div class="btn">Abrir boleto</div>
+            <div class="time">08:30 <span class="ck">✓✓</span></div>
+          </div></div>
+        </div></div>
+        <p class="note"><b>X/N reais:</b> usa o nº de parcelas do seller (5, não "10x" fixo). Boletos seguintes agendados até a quitação.</p>
+      </div>
+
+      <!-- LEMBRETE PARCELA -->
+      <div class="phone-wrap">
+        <div class="phone-cap">4 · Lembrete de parcela <span class="tag b">template</span></div>
+        <div class="phone"><div class="screen">
+          <div class="wa-top"><div class="av">W</div><div><div class="nm">Webmotors · Desenrola</div><div class="st">conta comercial</div></div><div class="vf">✓</div></div>
+          <div class="chat"><div class="bub in">
+            <div class="sender">Webmotors <span class="badge">DESENROLA</span></div>
+            <div class="hdr">Não esqueça da sua negociação</div>
+            Olá, DU AUTOMOVEIS! Falta concluir o pagamento da parcela para manter seu acordo do Desenrola ativo.
+            <div style="margin-top:6px;font-size:12.5px"><strong>Valor:</strong> R$ 632,81<br><strong>Vencimento:</strong> 30/07/2026</div>
+            <span class="code">10307.90627 61023.732048 90668.675478 4 1117000…</span>
+            Pague pelo botão ou copie o código no app do banco. 😊
+            <div class="btn">Abrir boleto</div>
+            <div class="time">09:00 <span class="ck">✓✓</span></div>
+          </div></div>
+        </div></div>
+        <p class="note"><b>Transacional:</b> mantém o acordo ativo. Não é nurture — é a parcela em aberto daquele seller.</p>
+      </div>
+    </div>
+
+    <div class="flag" style="margin-top:40px">
+      <div class="t">Ajuste de copy a alinhar com a Ana</div>
+      <p>Os e-mails aprovados dizem "<b>parcelado em 10x</b>" de forma fixa, mas a planilha traz o nº real de parcelas por seller (<b>1, 2, 3 ou 5</b> na base de teste). No template, a parcela precisa ser variável (<code>{{parcelas}}</code>), nunca "10x" literal. Mesma observação para o trecho "desconto de 40%" que aparece por engano dentro do bloco de 75% no documento de textos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TEMPLATES SPEC ============ -->
+<section class="alt">
+  <div class="wrap">
+    <span class="kicker"><span class="bar"></span> Especificação dos templates</span>
+    <h2>Variáveis mapeadas, coluna por coluna</h2>
+    <p class="lead">Cada disparo é um template homologado. As variáveis <code style="font-family:'Lexend Mega';font-size:12px;background:#EEEEF1;padding:2px 6px;border-radius:5px">{{n}}</code> puxam direto das colunas do CSV — é o que mantém o disparo personalizado e consistente.</p>
+
+    <style>
+      table.spec{width:100%;border-collapse:collapse;margin-top:32px;font-size:13.5px;box-shadow:var(--shadow);border-radius:14px;overflow:hidden}
+      table.spec th{background:var(--ink);color:#fff;text-align:left;padding:13px 16px;font-weight:600;font-size:12.5px;letter-spacing:.03em}
+      table.spec td{padding:12px 16px;border-bottom:1px solid var(--line);color:var(--muted);vertical-align:top}
+      table.spec tr:last-child td{border-bottom:none}
+      table.spec tr:nth-child(even) td{background:#FAFAFB}
+      table.spec td b{color:var(--ink);font-weight:600}
+      table.spec code{font-family:'Lexend Mega',monospace;font-size:11.5px;color:var(--wm-red-d);background:var(--wm-red-soft);padding:1px 6px;border-radius:4px}
+      .cat{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:5px;letter-spacing:.04em}
+      .cat.u{background:#E3F1FF;color:#0072C6}.cat.m{background:var(--wm-red-soft);color:var(--wm-red-d)}
+    </style>
+    <table class="spec">
+      <thead><tr><th style="width:26%">Template</th><th style="width:13%">Categoria</th><th>Variáveis → coluna da planilha</th></tr></thead>
+      <tbody>
+        <tr><td><b>1 · Oferta personalizada</b></td><td><span class="cat m">Marketing</span></td><td><code>{{1}}</code> Nome Fantasia · <code>{{2}}</code> Desconto à vista · <code>{{3}}</code> Valor final à vista · <code>{{4}}</code> Nº parcelas · <code>{{5}}</code> Valor da parcela · <code>{{6}}</code> Vencimento proposta</td></tr>
+        <tr><td><b>2 · Confirmação</b></td><td><span class="cat u">Utility</span></td><td><code>{{1}}</code> Nome Fantasia <span style="font-size:12px">(disparada por webhook de pagamento)</span></td></tr>
+        <tr><td><b>3 · Parcela X/N</b></td><td><span class="cat u">Utility</span></td><td><code>{{1}}</code> Nome · <code>{{2}}</code> Parcela atual · <code>{{3}}</code> Nº parcelas · <code>{{4}}</code> Valor parcela · <code>{{5}}</code> Vencimento · <code>{{6}}</code> Linha digitável</td></tr>
+        <tr><td><b>4 · Lembrete de parcela</b></td><td><span class="cat u">Utility</span></td><td><code>{{1}}</code> Nome · <code>{{2}}</code> Valor parcela · <code>{{3}}</code> Vencimento · <code>{{4}}</code> Linha digitável</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid3" style="margin-top:34px">
+      <div class="gc"><div class="ic" style="background:var(--good)">✓</div><h3>Validação de payload</h3><p>Variável vazia bloqueia o disparo. Nenhum seller recebe mensagem com lacuna ou código faltando.</p></div>
+      <div class="gc ink"><div class="ic">Aa</div><h3>Termos controlados</h3><p>O QA bloqueia "inadimplente", "devedor", "URGENTE" em qualquer template antes da homologação.</p></div>
+      <div class="gc"><div class="ic">⏱</div><h3>Saída por pagamento</h3><p>O webhook remove o seller pago da régua: ele não recebe novo disparo de oferta.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FASE 2 — IA RECEPTIVO ============ -->
+<section>
+  <div class="wrap">
+    <span class="kicker blue"><span class="bar"></span> Fase 2 · Agente de IA no receptivo</span>
+    <h2>Quando o seller responde, o agente assume</h2>
+    <p class="lead">Acoplada após a Fase 1 estabilizar. O disparo abre a conversa; se o seller interage, abre a janela de 24h e o agente passa a responder — sempre lendo a linha daquele seller. Tira dúvida do FAQ, confirma valores e reenvia código, sem negociar condição nem transferir para humano.</p>
+
+    <div class="phones">
+      <!-- FAQ desconto -->
+      <div class="phone-wrap">
+        <div class="phone-cap">A · "Vale sobre quanto?" <span class="tag a">IA</span></div>
+        <div class="phone"><div class="screen">
+          <div class="wa-top"><div class="av">W</div><div><div class="nm">Webmotors · Desenrola</div><div class="st">online</div></div><div class="vf">✓</div></div>
+          <div class="chat">
+            <div class="bub out">Oi! O desconto é sobre qual valor exato?<div class="time">09:20 <span class="ck">✓✓</span></div></div>
+            <div class="bub in"><div class="sender">Webmotors</div>
+              DU AUTOMOVEIS, o desconto de <strong>90%</strong> é aplicado sobre o valor total da sua pendência com a Webmotors. 😊
+              <div style="margin-top:6px">No à vista pelo PIX, fica <strong>R$ 791,01</strong>. É só copiar o código no app do banco — ele mostra o valor antes de você confirmar!</div>
+              <div class="time">09:20 <span class="ck">✓✓</span></div></div>
+            <div class="bub out">e parcelado?<div class="time">09:21 <span class="ck">✓✓</span></div></div>
+            <div class="bub in"><div class="sender">Webmotors</div>
+              No parcelado você paga em <strong>5× de R$ 632,81</strong> no boleto, com 60% de desconto sobre o total. 💸 Quer que eu te mande o código?
+              <div class="time">09:21 <span class="ck">✓✓</span></div></div>
+          </div>
+        </div></div>
+        <p class="note"><b>Ancorado na base:</b> 90%, R$ 791,01 e 5× R$ 632,81 vêm da linha do seller — o agente não calcula valores.</p>
+      </div>
+
+      <!-- Reenvio PIX -->
+      <div class="phone-wrap">
+        <div class="phone-cap">B · Reenvio de código PIX <span class="tag a">IA</span></div>
+        <div class="phone"><div class="screen">
+          <div class="wa-top"><div class="av">W</div><div><div class="nm">Webmotors · Desenrola</div><div class="st">online</div></div><div class="vf">✓</div></div>
+          <div class="chat">
+            <div class="bub out">não achei o código pix, pode reenviar?<div class="time">10:02 <span class="ck">✓✓</span></div></div>
+            <div class="bub in"><div class="sender">Webmotors</div>
+              Claro! Aqui está o código PIX para pagamento à vista (R$ 791,01):
+              <span class="code">00020126360014BR.GOV.BCB.PIX0114+5511148829243520400005303986…</span>
+              Válido até <strong>30/06/2026</strong>. Copie e cole no app do seu banco. Qualquer dúvida, é só chamar! 😊
+              <div class="time">10:02 <span class="ck">✓✓</span></div></div>
+          </div>
+        </div></div>
+        <p class="note"><b>Sem emoji no código.</b> O copia-e-cola é o exato da coluna do seller — reenvio fiel, nunca regenerado.</p>
+      </div>
+
+      <!-- Fora de escopo -->
+      <div class="phone-wrap">
+        <div class="phone-cap">C · Fora do escopo → encerra <span class="tag a">IA</span></div>
+        <div class="phone"><div class="screen">
+          <div class="wa-top"><div class="av">W</div><div><div class="nm">Webmotors · Desenrola</div><div class="st">online</div></div><div class="vf">✓</div></div>
+          <div class="chat">
+            <div class="bub out">quero cancelar meu plano da webmotors<div class="time">10:40 <span class="ck">✓✓</span></div></div>
+            <div class="bub in"><div class="sender">Webmotors</div>
+              Olá, DU AUTOMOVEIS! Por aqui eu consigo te ajudar apenas com a Campanha Desenrola. 😊
+              <div style="margin-top:6px">Para cancelamentos ou alterações de plano, fale com seu Gerente Especialista ou acesse o suporte pelo app do Cockpit.</div>
+              <div style="margin-top:6px">Se quiser aproveitar o desconto antes, é só me chamar aqui! 💸</div>
+              <div class="time">10:40 <span class="ck">✓✓</span></div></div>
+            <div class="daystamp">sessão encerrada — não responde mais nesta janela</div>
+          </div>
+        </div></div>
+        <p class="note"><b>Escopo controlado:</b> redireciona ao canal certo, não negocia, não transfere para humano, e aciona timeout de sessão.</p>
+      </div>
+
+      <!-- placeholder card: como liga ao disparo -->
+      <div class="phone-wrap" style="justify-content:center">
+        <div style="background:linear-gradient(160deg,#0E0E10,#0B1F33);border-radius:22px;padding:34px;color:#fff;height:fit-content;margin-top:32px">
+          <div style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8fd0ff">Como se conecta à Fase 1</div>
+          <p style="font-size:15px;color:#d6d6dd;margin-top:14px;line-height:1.6;font-weight:300">O agente só entra <b style="color:#fff">depois que o seller responde</b> a um disparo. O template da Fase 1 abre a porta; o agente sustenta a conversa dentro da janela. Enquanto a Fase 2 não está ativa, o disparo segue funcionando sozinho — quem responde é direcionado ao Gerente Especialista, como hoje.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SYSTEM PROMPT ============ -->
+<section class="dark">
+  <div class="wrap">
+    <span class="kicker blue"><span class="bar"></span> Fase 2 · System prompt</span>
+    <h2>O prompt que mantém o agente <span style="color:var(--blip)">dentro do escopo</span></h2>
+    <p class="lead">O comportamento do agente é definido por um system prompt que ancora as respostas na linha do seller e restringe a atuação ao FAQ aprovado. O agente lê e ecoa o dado da planilha — não gera valores nem códigos.</p>
+
+    <style>
+      .prompt{margin-top:34px;background:#08090C;border:1px solid rgba(0,150,250,.22);border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -25px rgba(0,0,0,.6)}
+      .prompt .ph{background:rgba(0,150,250,.08);padding:13px 20px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8fd0ff;border-bottom:1px solid rgba(0,150,250,.18);display:flex;align-items:center;gap:8px}
+      .prompt .ph .dots{display:flex;gap:5px}.prompt .ph .dots i{width:9px;height:9px;border-radius:50%;display:block}
+      .prompt pre{margin:0;padding:22px 24px;font-family:'Lexend Mega',monospace;font-size:12.3px;line-height:1.72;color:#d6e2ee;white-space:pre-wrap;overflow-x:auto}
+      .prompt pre .c{color:#6a7d90}.prompt pre .k{color:#ff8a96;font-weight:600}.prompt pre .v{color:#7fd4ff}.prompt pre .x{color:#ffb3bd}
+    </style>
+    <div class="prompt">
+      <div class="ph"><span class="dots"><i style="background:#ff5f56"></i><i style="background:#ffbd2e"></i><i style="background:#27c93f"></i></span> system_prompt — Agente Desenrola (Blip)</div>
+<pre><span class="c"># PAPEL</span>
+Você é a assistente da <span class="k">Webmotors</span> na Campanha Desenrola.
+Atua ANTES do Gerente Especialista: acelera quem já recebeu a
+oferta e tem dúvidas simples antes de pagar. Não o substitui.
+
+<span class="c"># CONTEXTO DO SELLER (injetado da planilha)</span>
+nome: <span class="v">{{NOME_FANTASIA}}</span>
+percentual_avista: <span class="v">{{DESCONTO_AVISTA}}</span>      valor_avista: <span class="v">{{VALOR_FINAL_AVISTA}}</span>
+percentual_parc: <span class="v">{{DESCONTO_PARCELADO}}</span>    valor_parc: <span class="v">{{VALOR_FINAL_PARC}}</span>
+num_parcelas: <span class="v">{{NUM_PARCELAS}}</span>          valor_parcela: <span class="v">{{VALOR_PARCELA}}</span>
+pix_avista: <span class="v">{{PIX_AVISTA}}</span>            boleto_linha: <span class="v">{{LINHA_DIGITAVEL}}</span>
+validade: <span class="v">{{VENCIMENTO_PROPOSTA}}</span>
+
+<span class="c"># FONTE DOS DADOS (ancoragem)</span>
+1. Só informe valores, %, parcelas e códigos presentes no CONTEXTO acima.
+2. Não calcule, arredonde ou gere código PIX/boleto. Apenas ecoe o que veio.
+3. Dado pedido que não está no contexto: encaminhe ao Gerente Especialista.
+4. Não use número fixo de parcelas: use sempre {{NUM_PARCELAS}}.
+
+<span class="c"># ESCOPO (fechado)</span>
+- Responda apenas o FAQ aprovado (desconto, códigos, parcelas, prazo).
+- Fora do FAQ: mensagem de encerramento + encerra a sessão.
+- Não negocie condições. Não prometa estorno/cancelamento.
+- Não transfira para atendente humano.
+
+<span class="c"># TOM</span>
+- 2ª pessoa ("você", nome do seller). Nunca "senhor(a)".
+- <span class="x">Não usar:</span> inadimplente, devedor, cobrado, URGENTE.
+- Foco no benefício, não no problema. Encerramento ativo: "Bora desenrolar?".
+- Máx. 2 emojis/mensagem. <span class="x">Nunca emoji em código de pagamento.</span>
+  💸 benefício · 🤩 só 1º contato · 😊 fechamento · 🎉 só confirmação de pago.
+
+<span class="c"># SE QUALQUER VARIÁVEL VIER VAZIA</span>
+Não responda com lacuna. Encaminhe ao Gerente Especialista.</pre>
+    </div>
+    <p class="note" style="color:#a5a5ae;margin-top:16px">O bloco <b style="color:#fff">CONTEXTO DO SELLER</b> é preenchido pelo Blip a partir da linha daquele CNPJ antes de o agente responder. Na prática, o agente opera como <b style="color:#fff">camada de leitura</b> da planilha, não como gerador de números.</p>
+  </div>
+</section>
+
+<!-- ============ PRÓXIMOS PASSOS ============ -->
+<section class="alt">
+  <div class="narrow">
+    <span class="kicker"><span class="bar"></span> Para subir em produção</span>
+    <h2>Decisões e próximos passos</h2>
+    <p class="lead">A Fase 1 está pronta para detalhar e homologar. Itens abaixo separados por dono.</p>
+
+    <style>
+      .nx{margin-top:36px;display:grid;gap:12px}
+      .nxi{display:flex;gap:16px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--wm-red);border-radius:12px;padding:18px 22px;box-shadow:var(--shadow)}
+      .nxi.blue{border-left-color:var(--blip)}
+      .nxi .who{flex:none;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--ink);padding:5px 11px;border-radius:7px;height:fit-content;min-width:118px;text-align:center}
+      .nxi .who.money{background:var(--wm-red)}.nxi .who.blip{background:var(--blip)}
+      .nxi p{font-size:14.5px;color:var(--muted);line-height:1.55;margin:0}
+      .nxi p b{color:var(--ink);font-weight:600}
+      .phasepin{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:5px;margin-left:6px;vertical-align:middle}
+      .phasepin.one{background:var(--wm-red-soft);color:var(--wm-red-d)}.phasepin.two{background:#E3F1FF;color:#0072C6}
+    </style>
+    <div class="nx">
+      <div class="nxi"><div class="who money">Money · decisão</div><p><b>Faixa de 90%:</b> definir se entra no disparo (13 sellers, R$ 60,3k) ou fica restrita ao Gerente Especialista. <span class="phasepin one">Fase 1</span></p></div>
+      <div class="nxi"><div class="who money">Money · decisão</div><p><b>Política de mensagem:</b> apresentar à vista e parcelado lado a lado (parcelado recupera 2,4× mais) ou priorizar caixa imediato via PIX? <span class="phasepin one">Fase 1</span></p></div>
+      <div class="nxi"><div class="who">Ana · redação</div><p><b>Copy:</b> trocar "10x" fixo por nº real de parcelas e corrigir o "40%" copiado dentro do bloco de 75% no documento de textos. <span class="phasepin one">Fase 1</span></p></div>
+      <div class="nxi"><div class="who">Ana + Thiago</div><p><b>Aprovar os 4 templates</b> e submeter à homologação Meta. <span class="phasepin one">Fase 1</span></p></div>
+      <div class="nxi"><div class="who">Eng. Blip</div><p><b>Integrações:</b> ingestão da tabela, webhook de pagamento e API de envio ativo. <span class="phasepin one">Fase 1</span></p></div>
+      <div class="nxi blue"><div class="who blip">Blip · SD</div><p><b>Piloto da Fase 1</b> nos 24 sellers de teste → medir taxa de resposta e % de pagamento à vista vs parcelado antes de escalar. Só então planejar a Fase 2. <span class="phasepin two">Fase 2</span></p></div>
+    </div>
+
+    <div style="margin-top:48px;text-align:center;padding:40px;background:linear-gradient(160deg,#0E0E10,#1F0E12);border-radius:22px;color:#fff">
+      <div style="font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--wm-red)">Foco do projeto</div>
+      <p style="font-size:22px;font-weight:700;margin-top:12px;line-height:1.4;max-width:34ch;margin-left:auto;margin-right:auto">Reduzir a fricção entre a oferta e o pagamento, com dados consistentes e escopo controlado.</p>
+      <div style="margin-top:20px;font-size:13px;color:#a5a5ae">Blip Solution Design × Webmotors Money · Campanha Desenrola · WhatsApp Business API</div>
+    </div>
+  </div>
+</section>
+
+<footer style="background:#0E0E10;color:#6a6a73;text-align:center;padding:32px;font-size:12.5px">
+  Documento confidencial de estratégia e mockups · base de teste 24 sellers · dados extraídos da planilha enviada, sem KPI estimado · identidade Webmotors (vermelho #EC0927 · preto · branco) com Blip (#0096FA · Lexend)
+</footer>
+
+</div><!-- /content -->
+
+<script>
+  function tryUnlock(){
+    var v=document.getElementById('pw').value;
+    if(v==='webmotorsblip2030'){
+      document.getElementById('gate').classList.add('hidden');
+      document.getElementById('content').classList.add('show');
+      document.body.style.overflow='auto';
+    } else {
+      document.getElementById('err').classList.add('show');
+      document.getElementById('pw').value='';
+    }
+  }
+  document.body.style.overflow='hidden';
+</script>
+</body>
+</html>
